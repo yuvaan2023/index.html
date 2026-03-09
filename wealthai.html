@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>WealthAI — Family Finance Platform</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/recharts/2.8.0/Recharts.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0a0c10;--surface:#111318;--card:#161b24;--border:#1f2735;
+  --gold:#c9a84c;--gold2:#e8c87a;--emerald:#2ecc8e;--rose:#e05c6a;
+  --sky:#4da8e8;--muted:#6b7a90;--text:#d8e1ee;--white:#f0f4fb;
+}
+html,body{height:100%;background:var(--bg);font-family:'DM Sans',sans-serif;color:var(--text)}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+#root{height:100vh}
+.app{display:flex;height:100vh;overflow:hidden}
+
+/* SIDEBAR */
+.sidebar{width:220px;flex-shrink:0;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:24px 0;overflow-y:auto}
+.sidebar-logo{padding:0 20px 20px;font-family:'Playfair Display',serif;font-size:18px;font-weight:700;color:var(--gold);border-bottom:1px solid var(--border);margin-bottom:16px}
+.sidebar-logo span{color:var(--white);font-size:11px;display:block;font-family:'DM Sans';font-weight:300;margin-top:3px;opacity:.7}
+.nav-group{padding:0 12px;margin-bottom:6px}
+.nav-label{font-size:9px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);padding:8px 8px 4px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;cursor:pointer;font-size:13px;color:var(--muted);transition:all .18s;margin-bottom:1px;user-select:none}
+.nav-item:hover{background:var(--card);color:var(--text)}
+.nav-item.active{background:linear-gradient(135deg,#1a2236,#1c2030);color:var(--gold);font-weight:500}
+.nav-icon{font-size:14px;width:18px;text-align:center}
+.user-row{margin-top:auto;padding:16px 20px;border-top:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--emerald));display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#000;flex-shrink:0}
+.user-name{font-size:13px;color:var(--white);font-weight:500}
+.user-sub{font-size:11px;color:var(--muted)}
+
+/* MAIN */
+.main{flex:1;overflow-y:auto;background:var(--bg);display:flex;flex-direction:column}
+.topbar{position:sticky;top:0;z-index:10;background:rgba(10,12,16,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:14px 28px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.topbar-title{font-family:'Playfair Display',serif;font-size:20px;color:var(--white)}
+.topbar-right{display:flex;align-items:center;gap:10px}
+.top-badge{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:5px 12px;font-size:11px;color:var(--muted)}
+.page{padding:24px 28px;flex:1}
+
+/* KPI */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+.kpi-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px;position:relative;overflow:hidden}
+.kpi-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.kpi-card.gold::before{background:linear-gradient(90deg,var(--gold),var(--gold2))}
+.kpi-card.emerald::before{background:linear-gradient(90deg,var(--emerald),#26a876)}
+.kpi-card.rose::before{background:linear-gradient(90deg,var(--rose),#c0394a)}
+.kpi-card.sky::before{background:linear-gradient(90deg,var(--sky),#2d8cc4)}
+.kpi-label{font-size:10px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.kpi-value{font-size:24px;font-weight:600;color:var(--white);font-family:'DM Mono';line-height:1}
+.kpi-sub{font-size:11px;color:var(--muted);margin-top:6px}
+.kpi-badge{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:500;padding:2px 8px;border-radius:10px;margin-top:7px}
+.kpi-badge.up{background:rgba(46,204,142,.12);color:var(--emerald)}
+.kpi-badge.dn{background:rgba(224,92,106,.12);color:var(--rose)}
+
+/* CHART CARDS */
+.chart-grid{display:grid;grid-template-columns:2fr 1fr;gap:16px;margin-bottom:24px}
+.chart-grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:24px}
+.chart-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px}
+.chart-title{font-size:13px;font-weight:600;color:var(--white);margin-bottom:3px}
+.chart-sub{font-size:11px;color:var(--muted);margin-bottom:18px}
+.section-title{font-family:'Playfair Display',serif;font-size:16px;color:var(--white);margin-bottom:16px}
+
+/* TABLE */
+.table-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px;margin-bottom:24px}
+.table-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+table{width:100%;border-collapse:collapse}
+th{font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:8px 12px;text-align:left;border-bottom:1px solid var(--border)}
+td{padding:11px 12px;font-size:13px;border-bottom:1px solid rgba(31,39,53,.6)}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(255,255,255,.02)}
+.pill{display:inline-block;padding:2px 9px;border-radius:10px;font-size:10px;font-weight:600}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:8px;font-size:12px;font-weight:500;cursor:pointer;border:none;font-family:'DM Sans';transition:all .18s}
+.btn-gold{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#000}
+.btn-ghost{background:transparent;border:1px solid var(--border);color:var(--muted)}
+.btn-ghost:hover{border-color:var(--gold);color:var(--gold)}
+
+/* PROPS */
+.prop-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px}
+.prop-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px}
+.prop-metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.prop-metric{background:var(--surface);border-radius:8px;padding:10px}
+.pm-label{font-size:10px;color:var(--muted);margin-bottom:3px}
+.pm-value{font-size:14px;font-weight:600;font-family:'DM Mono';color:var(--white)}
+
+/* SUBURB */
+.suburb-row{display:flex;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin-bottom:10px}
+.risk-low{background:rgba(46,204,142,.15);color:var(--emerald)}
+.risk-med{background:rgba(201,168,76,.15);color:var(--gold)}
+.risk-high{background:rgba(224,92,106,.15);color:var(--rose)}
+
+/* ALERT */
+.alert-item{display:flex;align-items:flex-start;gap:10px;background:var(--card);border:1px solid var(--border);border-left:3px solid;border-radius:10px;padding:12px 14px;margin-bottom:8px}
+.alert-item.warn{border-left-color:var(--gold)}
+.alert-item.info{border-left-color:var(--sky)}
+.alert-item.good{border-left-color:var(--emerald)}
+.al-title{font-size:13px;font-weight:600;color:var(--white);margin-bottom:2px}
+.al-text{font-size:12px;color:var(--muted)}
+
+/* TAX */
+.tax-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:24px}
+.tax-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px}
+.tax-icon{font-size:22px;margin-bottom:8px}
+.tax-label{font-size:12px;color:var(--muted);margin-bottom:4px}
+.tax-amt{font-size:20px;font-weight:600;font-family:'DM Mono';color:var(--white)}
+.tax-save{font-size:11px;color:var(--emerald);margin-top:3px}
+
+/* UPLOAD */
+.upload-zone{border:2px dashed var(--border);border-radius:14px;padding:36px 24px;text-align:center;cursor:pointer;transition:border-color .2s;background:var(--card);margin-bottom:16px}
+.upload-zone:hover{border-color:var(--gold)}
+
+/* CHAT */
+.chat-wrap{display:flex;flex-direction:column;height:calc(100vh - 64px)}
+.chat-msgs{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:14px}
+.bubble{max-width:72%;padding:12px 16px;border-radius:16px;font-size:13px;line-height:1.65}
+.bubble.user{background:linear-gradient(135deg,#1a2e4a,#1e2d45);border:1px solid rgba(77,168,232,.2);margin-left:auto;color:var(--white);border-bottom-right-radius:4px}
+.bubble.ai{background:var(--card);border:1px solid var(--border);border-bottom-left-radius:4px}
+.ai-lbl{font-size:10px;font-weight:600;color:var(--gold);letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px}
+.chat-footer{border-top:1px solid var(--border);padding:16px 20px}
+.suggestions{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.sug-btn{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:5px 12px;font-size:11px;color:var(--muted);cursor:pointer;font-family:'DM Sans';transition:all .18s}
+.sug-btn:hover{border-color:var(--gold);color:var(--gold)}
+.chat-row{display:flex;gap:10px}
+.chat-input{flex:1;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:11px 14px;color:var(--white);font-size:13px;font-family:'DM Sans';outline:none;transition:border-color .2s}
+.chat-input:focus{border-color:var(--gold)}
+.chat-input::placeholder{color:var(--muted)}
+.send-btn{background:linear-gradient(135deg,var(--gold),var(--gold2));border:none;border-radius:10px;padding:0 20px;cursor:pointer;font-size:16px;color:#000;font-weight:700;transition:opacity .2s}
+.send-btn:hover{opacity:.85}
+.send-btn:disabled{opacity:.4;cursor:not-allowed}
+.typing{display:flex;gap:5px;padding:6px 0;align-items:center}
+.typing span{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:bounce 1.2s infinite}
+.typing span:nth-child(2){animation-delay:.2s}
+.typing span:nth-child(3){animation-delay:.4s}
+@keyframes bounce{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-6px)}}
+
+/* DIVIDER */
+.sep{height:1px;background:var(--border);margin:20px 0}
+
+/* SCORE */
+.score-num{font-size:32px;font-weight:700;font-family:'DM Mono';color:var(--gold);text-align:center;margin-top:-72px}
+.score-of{font-size:11px;color:var(--muted);text-align:center;margin-bottom:32px}
+
+/* METRIC ROW */
+.mrow{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid rgba(31,39,53,.7)}
+.mrow:last-child{border-bottom:none}
+
+/* SELECT */
+.sel{background:var(--card);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:6px 10px;font-size:12px;outline:none;font-family:'DM Sans'}
+
+/* LVR BAR */
+.lvr-wrap{height:4px;background:var(--border);border-radius:2px;margin-top:8px;overflow:hidden}
+.lvr-fill{height:100%;border-radius:2px}
+
+/* STAT BOX */
+.stat-box{background:var(--surface);border-radius:8px;padding:10px 12px;margin-bottom:8px}
+
+/* RESPONSIVE */
+@media(max-width:900px){
+  .kpi-grid{grid-template-columns:1fr 1fr}
+  .chart-grid{grid-template-columns:1fr}
+  .chart-grid-3{grid-template-columns:1fr}
+  .prop-grid{grid-template-columns:1fr}
+  .tax-grid{grid-template-columns:1fr 1fr}
+}
+@media(max-width:600px){
+  .sidebar{display:none}
+  .kpi-grid{grid-template-columns:1fr}
+  .tax-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+const {createElement:h,useState,useEffect,useRef,Fragment}=React;
+const {
+  AreaChart,Area,BarChart,Bar,LineChart,Line,PieChart,Pie,Cell,
+  XAxis,YAxis,CartesianGrid,Tooltip,Legend,ResponsiveContainer
+}=Recharts;
+
+/* ── DATA ─────────────────────────────────────────── */
+const cashflow=[
+  {m:"Jul",income:14200,expenses:9800},{m:"Aug",income:14200,expenses:10100},
+  {m:"Sep",income:15600,expenses:9600},{m:"Oct",income:14200,expenses:11200},
+  {m:"Nov",income:14200,expenses:10800},{m:"Dec",income:17500,expenses:12400},
+  {m:"Jan",income:14200,expenses:9500},{m:"Feb",income:14200,expenses:9700},
+  {m:"Mar",income:14200,expenses:9200},
+];
+const spendData=[
+  {name:"Housing",value:3200,color:"#c9a84c"},{name:"Transport",value:680,color:"#4da8e8"},
+  {name:"Groceries",value:1100,color:"#2ecc8e"},{name:"Insurance",value:420,color:"#e05c6a"},
+  {name:"Subscriptions",value:180,color:"#8b6dd4"},{name:"Healthcare",value:280,color:"#e8885a"},
+  {name:"Lifestyle",value:560,color:"#5ab8c4"},{name:"Misc",value:480,color:"#6b7a90"},
+];
+const equityData=[
+  {y:"2020",equity:95000},{y:"2021",equity:148000},{y:"2022",equity:182000},
+  {y:"2023",equity:225000},{y:"2024",equity:268000},{y:"2025",equity:312000},{y:"2026",equity:358000},
+];
+const amortData=Array.from({length:10},(_,i)=>({
+  year:`Y${i+1}`,principal:Math.round(12000+i*800),interest:Math.round(22000-i*1800),
+}));
+const transactions=[
+  {date:"05 Mar",desc:"COLES SUPERMARKETS",cat:"Groceries",amt:-187.40,flag:null},
+  {date:"04 Mar",desc:"RENTAL INCOME — UNIT 12",cat:"Income",amt:2200.00,flag:null},
+  {date:"03 Mar",desc:"ANZ HOME LOAN REPAYMENT",cat:"Housing",amt:-2850.00,flag:null},
+  {date:"02 Mar",desc:"NETFLIX",cat:"Subscriptions",amt:-22.99,flag:"recurring"},
+  {date:"02 Mar",desc:"SPOTIFY",cat:"Subscriptions",amt:-11.99,flag:"recurring"},
+  {date:"01 Mar",desc:"PAYROLL — OPTUS",cat:"Income",amt:7100.00,flag:null},
+  {date:"28 Feb",desc:"BUPA HEALTH",cat:"Insurance",amt:-215.00,flag:null},
+  {date:"27 Feb",desc:"SHELL CALTEX",cat:"Transport",amt:-89.50,flag:null},
+  {date:"26 Feb",desc:"AMAZON AU",cat:"Shopping",amt:-145.99,flag:"unusual"},
+  {date:"25 Feb",desc:"JETTS FITNESS",cat:"Healthcare",amt:-19.95,flag:"recurring"},
+];
+const properties=[
+  {address:"14 Harbour Rd, Manly NSW",type:"4BR House",purchase:1250000,balance:812000,rate:6.14,repayment:4980,rent:3800,expenses:920,equity:438000},
+  {address:"Unit 12 / 88 Crown St, Surry Hills",type:"2BR Unit",purchase:720000,balance:498000,rate:6.14,repayment:3050,rent:2200,expenses:380,equity:222000},
+  {address:"45 Parkland Dr, Chermside QLD",type:"3BR House",purchase:620000,balance:471000,rate:6.14,repayment:2800,rent:1950,expenses:420,equity:149000},
+];
+const suburbs=[
+  {name:"Fortitude Valley",state:"QLD",growth:11.2,yld:5.8,risk:"low"},
+  {name:"Moonee Ponds",state:"VIC",growth:8.7,yld:4.2,risk:"low"},
+  {name:"Gosford",state:"NSW",growth:9.4,yld:5.1,risk:"med"},
+  {name:"Ipswich Central",state:"QLD",growth:12.6,yld:6.3,risk:"med"},
+  {name:"Ballarat East",state:"VIC",growth:7.2,yld:5.5,risk:"low"},
+  {name:"Darwin CBD",state:"NT",growth:6.1,yld:7.2,risk:"high"},
+];
+const taxItems=[
+  {icon:"🏠",label:"Mortgage Interest",amt:49200,save:16236},
+  {icon:"🔧",label:"Repairs & Maintenance",amt:8600,save:2838},
+  {icon:"📉",label:"Depreciation",amt:12400,save:4092},
+  {icon:"🚗",label:"Vehicle (Property)",amt:4200,save:1386},
+  {icon:"💼",label:"Property Management",amt:6800,save:2244},
+  {icon:"📋",label:"Stationery & Admin",amt:1200,save:396},
+];
+const catColors={Groceries:"#2ecc8e",Income:"#c9a84c",Housing:"#4da8e8",Subscriptions:"#8b6dd4",Insurance:"#e05c6a",Transport:"#5ab8c4",Healthcare:"#e8885a",Shopping:"#e8c87a"};
+
+/* ── CUSTOM TOOLTIP ───────────────────────────────── */
+function CT({active,payload,label}){
+  if(!active||!payload?.length)return null;
+  return h('div',{style:{background:"#161b24",border:"1px solid #1f2735",borderRadius:8,padding:"8px 12px",fontSize:12}},
+    h('div',{style:{color:"#6b7a90",marginBottom:4}},label),
+    payload.map((p,i)=>h('div',{key:i,style:{color:p.color||"#d8e1ee",fontFamily:"DM Mono"}},
+      `${p.name}: $${Number(p.value).toLocaleString()}`))
+  );
+}
+
+/* ── HELPERS ──────────────────────────────────────── */
+function KPI({c,label,val,sub,badge,dir}){
+  return h('div',{className:`kpi-card ${c}`},
+    h('div',{className:'kpi-label'},label),
+    h('div',{className:'kpi-value'},val),
+    sub&&h('div',{className:'kpi-sub'},sub),
+    badge&&h('div',{className:`kpi-badge ${dir||'up'}`},(dir==='dn'?'▼':'▲'),' ',badge)
+  );
+}
+function Alert({type,icon,title,text}){
+  return h('div',{className:`alert-item ${type}`},
+    h('div',{style:{fontSize:16}},icon),
+    h('div',null,h('div',{className:'al-title'},title),text&&h('div',{className:'al-text'},text))
+  );
+}
+function fmt(n){return '$'+Number(n).toLocaleString();}
+function pct(n){return n.toFixed(1)+'%';}
+
+/* ── PAGES ────────────────────────────────────────── */
+function Dashboard(){
+  return h('div',{className:'page'},
+    h('div',{className:'kpi-grid'},
+      h(KPI,{c:'gold',label:'Monthly Income',val:'$14,200',sub:'FY27 average',badge:'+3.2%',dir:'up'}),
+      h(KPI,{c:'rose',label:'Monthly Expenses',val:'$9,200',sub:'March 2026',badge:'-4.1%',dir:'up'}),
+      h(KPI,{c:'emerald',label:'Net Cash Flow',val:'$5,000',sub:'Savings rate: 35%',badge:'+$400',dir:'up'}),
+      h(KPI,{c:'sky',label:'Total Net Worth',val:'$1.24M',sub:'Assets – liabilities',badge:'+8.7% YTD',dir:'up'}),
+    ),
+    h('div',{className:'chart-grid'},
+      h('div',{className:'chart-card'},
+        h('div',{className:'chart-title'},'Income vs Expenses'),
+        h('div',{className:'chart-sub'},'FY26–27 Monthly Cashflow'),
+        h(ResponsiveContainer,{width:'100%',height:220},
+          h(AreaChart,{data:cashflow},
+            h('defs',null,
+              h('linearGradient',{id:'gi',x1:'0',y1:'0',x2:'0',y2:'1'},h('stop',{offset:'5%',stopColor:'#c9a84c',stopOpacity:.3}),h('stop',{offset:'95%',stopColor:'#c9a84c',stopOpacity:0})),
+              h('linearGradient',{id:'ge',x1:'0',y1:'0',x2:'0',y2:'1'},h('stop',{offset:'5%',stopColor:'#e05c6a',stopOpacity:.3}),h('stop',{offset:'95%',stopColor:'#e05c6a',stopOpacity:0})),
+            ),
+            h(CartesianGrid,{stroke:'#1f2735',strokeDasharray:'3 3'}),
+            h(XAxis,{dataKey:'m',tick:{fill:'#6b7a90',fontSize:11},axisLine:false,tickLine:false}),
+            h(YAxis,{tick:{fill:'#6b7a90',fontSize:11},axisLine:false,tickLine:false,tickFormatter:v=>`$${(v/1000).toFixed(0)}k`}),
+            h(Tooltip,{content:h(CT,{})}),
+            h(Area,{type:'monotone',dataKey:'income',name:'Income',stroke:'#c9a84c',fill:'url(#gi)',strokeWidth:2}),
+            h(Area,{type:'monotone',dataKey:'expenses',name:'Expenses',stroke:'#e05c6a',fill:'url(#ge)',strokeWidth:2}),
+          )
+        )
+      ),
+      h('div',{className:'chart-card'},
+        h('div',{className:'chart-title'},'Spending Breakdown'),
+        h('div',{className:'chart-sub'},'March 2026'),
+        h(ResponsiveContainer,{width:'100%',height:190},
+          h(PieChart,null,
+            h(Pie,{data:spendData,cx:'50%',cy:'50%',innerRadius:50,outerRadius:80,paddingAngle:2,dataKey:'value'},
+              spendData.map((e,i)=>h(Cell,{key:i,fill:e.color}))
+            ),
+            h(Tooltip,{formatter:v=>`$${v.toLocaleString()}`,contentStyle:{background:'#161b24',border:'1px solid #1f2735',borderRadius:8,fontSize:12}})
+          )
+        ),
+        h('div',{style:{display:'flex',flexWrap:'wrap',gap:6,marginTop:8}},
+          spendData.map(s=>h('div',{key:s.name,style:{display:'flex',alignItems:'center',gap:4,fontSize:10,color:'#6b7a90'}},
+            h('div',{style:{width:6,height:6,borderRadius:'50%',background:s.color}}),s.name
+          ))
+        )
+      ),
+    ),
+    h('div',{className:'chart-grid-3'},
+      h('div',{className:'chart-card'},
+        h('div',{className:'chart-title'},'Portfolio Equity Growth'),
+        h('div',{className:'chart-sub'},'All 3 properties combined'),
+        h(ResponsiveContainer,{width:'100%',height:160},
+          h(LineChart,{data:equityData},
+            h(XAxis,{dataKey:'y',tick:{fill:'#6b7a90',fontSize:11},axisLine:false,tickLine:false}),
+            h(YAxis,{hide:true}),
+            h(Tooltip,{content:h(CT,{})}),
+            h(Line,{type:'monotone',dataKey:'equity',name:'Equity',stroke:'#2ecc8e',strokeWidth:2.5,dot:false})
+          )
+        )
+      ),
+      h('div',{className:'chart-card'},
+        h('div',{className:'chart-title'},'Property Portfolio'),
+        h('div',{className:'chart-sub'},'Summary'),
+        ...[
+          {l:'Total Value',v:'$2,590,000',c:'#c9a84c'},
+          {l:'Total Debt',v:'$1,781,000',c:'#e05c6a'},
+          {l:'Total Equity',v:'$809,000',c:'#2ecc8e'},
+          {l:'Portfolio Yield',v:'4.8% gross',c:'#4da8e8'},
+        ].map(m=>h('div',{key:m.l,style:{display:'flex',justifyContent:'space-between',alignItems:'center',padding:'8px 10px',background:'#111318',borderRadius:8,marginBottom:6}},
+          h('span',{style:{fontSize:12,color:'#6b7a90'}},m.l),
+          h('span',{style:{fontSize:14,fontWeight:600,fontFamily:'DM Mono',color:m.c}},m.v)
+        ))
+      ),
+      h('div',{className:'chart-card'},
+        h('div',{className:'chart-title'},'Acquisition Readiness'),
+        h('div',{className:'chart-sub'},'Next investment property'),
+        h('div',{style:{display:'flex',justifyContent:'center',marginBottom:8}},
+          h('svg',{width:100,height:100,viewBox:'0 0 100 100'},
+            h('circle',{cx:50,cy:50,r:40,fill:'none',stroke:'#1f2735',strokeWidth:8}),
+            h('circle',{cx:50,cy:50,r:40,fill:'none',stroke:'#c9a84c',strokeWidth:8,
+              strokeDasharray:`${2*Math.PI*40*.72} ${2*Math.PI*40}`,strokeLinecap:'round',transform:'rotate(-90 50 50)'})
+          )
+        ),
+        h('div',{className:'score-num'},'72'),
+        h('div',{className:'score-of'},'/  100 — Good to proceed'),
+        h(Alert,{type:'good',icon:'✅',title:'Strong serviceability'}),
+        h(Alert,{type:'warn',icon:'⚠️',title:'Reduce credit limit first'}),
+      )
+    ),
+    h('div',{className:'table-card'},
+      h('div',{className:'table-header'},
+        h('div',null,h('div',{className:'chart-title'},'Recent Transactions'),h('div',{className:'chart-sub'},'AI-categorised')),
+      ),
+      h('table',null,
+        h('thead',null,h('tr',null,h('th',null,'Date'),h('th',null,'Description'),h('th',null,'Category'),h('th',null,'Amount'),h('th',null,'Flag'))),
+        h('tbody',null,transactions.slice(0,7).map((t,i)=>h('tr',{key:i},
+          h('td',{style:{color:'#6b7a90',fontFamily:'DM Mono',fontSize:12}},t.date),
+          h('td',{style:{color:'#d8e1ee'}},t.desc),
+          h('td',null,h('span',{className:'pill',style:{background:`${catColors[t.cat]||'#6b7a90'}22`,color:catColors[t.cat]||'#6b7a90'}},t.cat)),
+          h('td',{style:{fontFamily:'DM Mono',color:t.amt>0?'#2ecc8e':'#d8e1ee'}},`${t.amt>0?'+':''}${t.amt.toFixed(2)}`),
+          h('td',null,t.flag&&h('span',{className:'pill',style:{background:t.flag==='unusual'?'rgba(224,92,106,.15)':'rgba(201,168,76,.15)',color:t.flag==='unusual'?'#e05c6a':'#c9a84c'}},t.flag))
+        )))
+      )
+    )
+  );
+}
+
+function Transactions(){
+  return h('div',{className:'page'},
+    h('div',{className:'kpi-grid'},
+      h(KPI,{c:'gold',label:'Total Debits',val:'$9,200',sub:'March 2026'}),
+      h(KPI,{c:'emerald',label:'Total Credits',val:'$9,300',sub:'March 2026'}),
+      h(KPI,{c:'rose',label:'Flagged Items',val:'3 items',sub:'Needs review'}),
+      h(KPI,{c:'sky',label:'Recurring',val:'$431/mo',sub:'12 subscriptions'}),
+    ),
+    h('div',{className:'table-card'},
+      h('div',{className:'table-header'},
+        h('div',null,h('div',{className:'chart-title'},'All Transactions'),h('div',{className:'chart-sub'},'AI-categorised · 41 transactions this month')),
+        h('button',{className:'btn btn-gold'},'⬇ Export')
+      ),
+      h('table',null,
+        h('thead',null,h('tr',null,h('th',null,'Date'),h('th',null,'Description'),h('th',null,'Category'),h('th',null,'Amount'),h('th',null,'Flag'))),
+        h('tbody',null,transactions.map((t,i)=>h('tr',{key:i},
+          h('td',{style:{color:'#6b7a90',fontFamily:'DM Mono',fontSize:12}},t.date),
+          h('td',{style:{color:'#d8e1ee'}},t.desc),
+          h('td',null,h('span',{className:'pill',style:{background:`${catColors[t.cat]||'#6b7a90'}22`,color:catColors[t.cat]||'#6b7a90'}},t.cat)),
+          h('td',{style:{fontFamily:'DM Mono',color:t.amt>0?'#2ecc8e':'#d8e1ee'}},`${t.amt>0?'+':''}${t.amt.toFixed(2)}`),
+          h('td',null,t.flag&&h('span',{className:'pill',style:{background:t.flag==='unusual'?'rgba(224,92,106,.15)':'rgba(201,168,76,.15)',color:t.flag==='unusual'?'#e05c6a':'#c9a84c'}},t.flag))
+        )))
+      )
+    ),
+    h('div',{className:'chart-grid'},
+      h('div',{className:'chart-card'},
+        h('div',{className:'chart-title'},'Spend by Category'),h('div',{className:'chart-sub'},'March 2026'),
+        h(ResponsiveContainer,{width:'100%',height:200},
+          h(BarChart,{data:spendData,layout:'vertical'},
+            h(XAxis,{type:'number',tick:{fill:'#6b7a90',fontSize:11},axisLine:false,tickLine:false,tickFormatter:v=>`$${v}`}),
+            h(YAxis,{dataKey:'name',type:'category',tick:{fill:'#6b7a90',fontSize:11},axisLine:false,tickLine:false,width:95}),
+            h(Tooltip,{content:h(CT,{})}),
+            h(Bar,{dataKey:'value',name:'Amount',radius:4},spendData.map((e,i)=>h(Cell,{key:i,fill:e.color})))
+          )
+        )
+      ),
+      h('div',{className:'chart-card'},
+        h('div',{className:'chart-title'},'AI Spending Insights'),h('div',{className:'chart-sub'},'Detected patterns'),
+        h(Alert,{type:'warn',icon:'⚠️',title:'Subscription Creep',text:'12 recurring charges totalling $432/mo'}),
+        h(Alert,{type:'info',icon:'💡',title:'Savings Opportunity',text:'Consolidate streaming → save $47/mo'}),
+        h(Alert,{type:'good',icon:'✅',title:'Groceries Down',text:'12% below 3-month average'}),
+        h(Alert,{type:'warn',icon:'🔍',title:'Unusual Transaction',text:'Amazon AU $145.99 — 3× your average'}),
+      )
+    )
+  );
+}
+
+function Mortgage(){
+  return h('div',{className:'page'},
+    h('div',{className:'kpi-grid'},
+      h(KPI,{c:'gold',label:'Principal Remaining',val:'$1,781,000',sub:'Across 3 properties'}),
+      h(KPI,{c:'rose',label:'Interest Paid FY26',val:'$109,200',sub:'Total interest cost'}),
+      h(KPI,{c:'emerald',label:'Avg Interest Rate',val:'6.14% p.a.',sub:'Current variable'}),
+      h(KPI,{c:'sky',label:'Remaining Term',val:'22 yrs avg',sub:'Weighted average'}),
+    ),
+    h('div',{className:'chart-grid'},
+      h('div',{className:'chart-card'},
+        h('div',{className:'chart-title'},'Amortization — Principal vs Interest'),
+        h('div',{className:'chart-sub'},'Loan repayment structure over time'),
+        h(ResponsiveContainer,{width:'100%',height:220},
+          h(BarChart,{data:amortData},
+            h(CartesianGrid,{stroke:'#1f2735',strokeDasharray:'3 3'}),
+            h(XAxis,{dataKey:'year',tick:{fill:'#6b7a90',fontSize:11},axisLine:false,tickLine:false}),
+            h(YAxis,{tick:{fill:'#6b7a90',fontSize:11},axisLine:false,tickLine:false,tickFormatter:v=>`$${(v/1000).toFixed(0)}k`}),
+            h(Tooltip,{content:h(CT,{})}),
+            h(Legend,{wrapperStyle:{fontSize:11,color:'#6b7a90'}}),
+            h(Bar,{dataKey:'principal',name:'Principal',fill:'#2ecc8e',radius:[4,4,0,0],stackId:'a'}),
+            h(Bar,{dataKey:'interest',name:'Interest',fill:'#e05c6a',radius:[4,4,0,0],stackId:'a'}),
+          )
+        )
+      ),
+      h('div',{className:'chart-card'},
+        h('div',{className:'chart-title'},'Extra Repayment Simulator'),
+        h('div',{className:'chart-sub'},'Impact of $500/mo extra on total loan'),
+        ...[
+          {l:'Standard payoff',v:'Oct 2047',c:'#6b7a90'},
+          {l:'With $500/mo extra',v:'Mar 2043',c:'#2ecc8e'},
+          {l:'Years saved',v:'4 yrs 7 mo',c:'#c9a84c'},
+          {l:'Interest saved',v:'$87,400',c:'#c9a84c'},
+        ].map((m,i)=>h('div',{key:i,className:'mrow'},h('span',{style:{fontSize:13,color:'#6b7a90'}},m.l),h('span',{style:{fontSize:14,fontWeight:600,fontFamily:'DM Mono',color:m.c}},m.v))),
+        h('div',{style:{marginTop:16}},
+          h('div',{style:{fontSize:12,color:'#6b7a90',marginBottom:6}},'Adjust extra repayment'),
+          h('input',{type:'range',min:0,max:2000,defaultValue:500,style:{width:'100%',accentColor:'#c9a84c'}}),
+          h('div',{style:{display:'flex',justifyContent:'space-between',fontSize:11,color:'#6b7a90',marginTop:4}},h('span','$0'),h('span','$2,000/mo'))
+        )
+      )
+    ),
+    h('div',{className:'section-title'},'All Loan Accounts'),
+    h('div',{className:'table-card',style:{marginBottom:0}},
+      h('table',null,
+        h('thead',null,h('tr',null,h('th',null,'Property'),h('th',null,'Balance'),h('th',null,'Rate'),h('th',null,'Repayment'),h('th',null,'LVR'))),
+        h('tbody',null,properties.map((p,i)=>{
+          const lvr=Math.round((p.balance/p.purchase)*100);
+          return h('tr',{key:i},
+            h('td',{style:{color:'#d8e1ee'}},p.address),
+            h('td',{style:{fontFamily:'DM Mono',color:'#e05c6a'}},fmt(p.balance)),
+            h('td',{style:{fontFamily:'DM Mono',color:'#c9a84c'}},p.rate+'%'),
+            h('td',{style:{fontFamily:'DM Mono'}},fmt(p.repayment)+'/mo'),
+            h('td',null,
+              h('div',{style:{display:'flex',alignItems:'center',gap:8}},
+                h('div',{style:{width:60,height:4,background:'#1f2735',borderRadius:2}},
+                  h('div',{style:{width:`${lvr}%`,height:'100%',background:lvr>80?'#e05c6a':lvr>65?'#c9a84c':'#2ecc8e',borderRadius:2}})
+                ),
+                h('span',{style:{fontFamily:'DM Mono',fontSize:12}},lvr+'%')
+              )
+            )
+          );
+        }))
+      )
+    )
+  );
+}
+
+function Portfolio(){
+  return h('div',{className:'page'},
+    h('div',{className:'kpi-grid'},
+      h(KPI,{c:'gold',label:'Total Portfolio Value',val:'$2,590,000',sub:'3 properties'}),
+      h(KPI,{c:'rose',label:'Total Mortgage Debt',val:'$1,781,000',sub:'Combined balance'}),
+      h(KPI,{c:'emerald',label:'Total Equity',val:'$809,000',sub:'Unrealised gain'}),
+      h(KPI,{c:'sky',label:'Total Rental Income',val:'$7,950/mo',sub:'Gross combined'}),
+    ),
+    h('div',{className:'prop-grid'},
+      ...properties.map((p,i)=>{
+        const lvr=Math.round((p.balance/p.purchase)*100);
+        const gY=((p.rent*12/p.purchase)*100).toFixed(1);
+        const cf=p.rent-p.repayment-p.expenses;
+        return h('div',{key:i,className:'prop-card'},
+          h('div',{style:{display:'flex',justifyContent:'space-between',marginBottom:12}},
+            h('div',null,h('div',{style:{fontSize:14,fontWeight:600,color:'#f0f4fb',marginBottom:4}},'🏘 '+p.address),h('div',{style:{fontSize:11,color:'#6b7a90'}},p.type)),
+            h('span',{className:'pill risk-low'},'Active')
+          ),
+          h('div',{className:'prop-metrics'},
+            ...[
+              {l:'Purchase Price',v:fmt(p.purchase)},
+              {l:'Equity',v:fmt(p.equity),c:'#2ecc8e'},
+              {l:'Rental Income',v:fmt(p.rent)+'/mo'},
+              {l:'Net Cash Flow',v:(cf>=0?'+':'-')+fmt(Math.abs(cf))+'/mo',c:cf>=0?'#2ecc8e':'#e05c6a'},
+              {l:'Gross Yield',v:gY+'%',c:'#c9a84c'},
+              {l:'LVR',v:lvr+'%'},
+            ].map(m=>h('div',{key:m.l,className:'prop-metric'},h('div',{className:'pm-label'},m.l),h('div',{className:'pm-value',style:{color:m.c||'#d8e1ee'}},m.v)))
+          ),
+          h('div',{className:'lvr-wrap',style:{marginTop:12}},h('div',{className:'lvr-fill',style:{width:`${lvr}%`,background:lvr>80?'#e05c6a':lvr>65?'#c9a84c':'#2ecc8e'}})),
+          h('div',{style:{display:'flex',justifyContent:'space-between',fontSize:10,color:'#6b7a90',marginTop:4}},h('span','LVR: '+lvr+'%'),h('span','Target: below 80%'))
+        );
+      }),
+      h('div',{className:'prop-card',style:{display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',border:'2px dashed #1f2735',cursor:'pointer',minHeight:280}},
+        h('div',{style:{fontSize:32,marginBottom:12}},'＋'),
+        h('div',{style:{fontSize:14,color:'#d8e1ee',marginBottom:6}},'Add New Property'),
+        h('div',{style:{fontSize:12,color:'#6b7a90'}},'Track another investment')
+      )
+    ),
+    h('div',{className:'chart-grid'},
+      h('div',{className:'chart-card'},
+        h('div',{className:'chart-title'},'Equity Growth'),h('div',{className:'chart-sub'},'Portfolio total equity 2020–2026'),
+        h(ResponsiveContainer,{width:'100%',height:200},
+          h(AreaChart,{data:equityData},
+            h('defs',null,h('linearGradient',{id:'geq',x1:'0',y1:'0',x2:'0',y2:'1'},h('stop',{offset:'5%',stopColor:'#2ecc8e',stopOpacity:.3}),h('stop',{offset:'95%',stopColor:'#2ecc8e',stopOpacity:0}))),
+            h(CartesianGrid,{stroke:'#1f2735',strokeDasharray:'3 3'}),
+            h(XAxis,{dataKey:'y',tick:{fill:'#6b7a90',fontSize:11},axisLine:false,tickLine:false}),
+            h(YAxis,{tick:{fill:'#6b7a90',fontSize:11},axisLine:false,tickLine:false,tickFormatter:v=>`$${(v/1000).toFixed(0)}k`}),
+            h(Tooltip,{content:h(CT,{})}),
+            h(Area,{type:'monotone',dataKey:'equity',name:'Equity',stroke:'#2ecc8e',fill:'url(#geq)',strokeWidth:2.5})
+          )
+        )
+      ),
+      h('div',{className:'chart-card'},
+        h('div',{className:'chart-title'},'Monthly Cash Flow per Property'),h('div',{className:'chart-sub'},'Rent – Repayment – Expenses'),
+        h(ResponsiveContainer,{width:'100%',height:200},
+          h(BarChart,{data:properties.map(p=>({name:p.address.split(',')[0],cf:p.rent-p.repayment-p.expenses}))},
+            h(XAxis,{dataKey:'name',tick:{fill:'#6b7a90',fontSize:10},axisLine:false,tickLine:false}),
+            h(YAxis,{tick:{fill:'#6b7a90',fontSize:11},axisLine:false,tickLine:false}),
+            h(Tooltip,{content:h(CT,{})}),
+            h(Bar,{dataKey:'cf',name:'Net CF',radius:[6,6,0,0]},
+              properties.map((p,i)=>h(Cell,{key:i,fill:(p.rent-p.repayment-p.expenses)>=0?'#2ecc8e':'#e05c6a'}))
+            )
+          )
+        )
+      )
+    )
+  );
+}
+
+function Market(){
+  return h('div',{className:'page'},
+    h('div',{className:'kpi-grid'},
+      h(KPI,{c:'gold',label:'RBA Cash Rate',val:'4.10%',sub:'Current — Feb 2026'}),
+      h(KPI,{c:'emerald',label:'Natl. Median Price',val:'$1.06M',sub:'+6.2% YoY'}),
+      h(KPI,{c:'sky',label:'Avg Rental Yield',val:'4.8%',sub:'National average'}),
+      h(KPI,{c:'rose',label:'Vacancy Rate',val:'1.2%',sub:'Lowest since 2008'}),
+    ),
+    h('div',{className:'section-title'},'AI-Ranked High-Growth Suburbs'),
+    suburbs.map((s,i)=>h('div',{key:i,className:'suburb-row'},
+      h('div',{style:{display:'flex',alignItems:'center',gap:14}},
+        h('div',{style:{fontFamily:'DM Mono',fontSize:18,color:'#1f2735',fontWeight:700,width:28}},i+1),
+        h('div',null,h('div',{style:{fontSize:14,fontWeight:600,color:'#f0f4fb'}},s.name),h('div',{style:{fontSize:11,color:'#6b7a90'}},s.state+' · Yield: '+s.yld+'%'))
+      ),
+      h('div',{style:{display:'flex',alignItems:'center',gap:14}},
+        h('div',{style:{textAlign:'right'}},h('div',{style:{fontSize:16,fontWeight:600,fontFamily:'DM Mono',color:'#2ecc8e'}},'+'+s.growth+'%')),
+        h('span',{className:`pill risk-${s.risk}`},s.risk.toUpperCase()+' RISK')
+      )
+    )),
+    h('div',{className:'chart-grid',style:{marginTop:24}},
+      h('div',{className:'chart-card'},
+        h('div',{className:'chart-title'},'RBA Rate Forecast'),h('div',{className:'chart-sub'},'Cash rate outlook 2026–2028'),
+        h(ResponsiveContainer,{width:'100%',height:180},
+          h(LineChart,{data:[
+            {q:'Q1 26',actual:4.10},{q:'Q2 26',actual:4.10,forecast:4.10},
+            {q:'Q3 26',forecast:3.85},{q:'Q4 26',forecast:3.60},
+            {q:'Q1 27',forecast:3.35},{q:'Q2 27',forecast:3.35},
+            {q:'Q3 27',forecast:3.10},{q:'Q4 27',forecast:3.10},
+          ]},
+            h(CartesianGrid,{stroke:'#1f2735',strokeDasharray:'3 3'}),
+            h(XAxis,{dataKey:'q',tick:{fill:'#6b7a90',fontSize:10},axisLine:false,tickLine:false}),
+            h(YAxis,{domain:[2.5,4.5],tick:{fill:'#6b7a90',fontSize:11},axisLine:false,tickLine:false,tickFormatter:v=>`${v}%`}),
+            h(Tooltip,{content:h(CT,{})}),
+            h(Line,{dataKey:'actual',name:'Actual',stroke:'#c9a84c',strokeWidth:2.5,dot:{fill:'#c9a84c',r:3}}),
+            h(Line,{dataKey:'forecast',name:'Forecast',stroke:'#4da8e8',strokeWidth:2,strokeDasharray:'5 4',dot:false}),
+          )
+        )
+      ),
+      h('div',{className:'chart-card'},
+        h('div',{className:'chart-title'},'AI Market Commentary'),h('div',{className:'chart-sub'},'Generated insights — Mar 2026'),
+        ...[
+          {icon:'📍',t:'Ipswich QLD shows 12.6% YoY growth with strong infrastructure pipeline.'},
+          {icon:'📉',t:'RBA expected to cut 100bps through 2026–27, improving borrowing capacity.'},
+          {icon:'🏙',t:'Darwin remains high-risk. Avoid unless targeting 7%+ gross yield.'},
+        ].map((m,i)=>h('div',{key:i,style:{display:'flex',gap:10,padding:'10px 12px',background:'#111318',borderRadius:8,marginBottom:8}},
+          h('span',null,m.icon),h('span',{style:{fontSize:12,color:'#d8e1ee',lineHeight:1.6}},m.t)
+        ))
+      )
+    )
+  );
+}
+
+function Expansion(){
+  return h('div',{className:'page'},
+    h('div',{className:'kpi-grid'},
+      h(KPI,{c:'gold',label:'Borrowing Capacity',val:'$620,000',sub:'Based on current income'}),
+      h(KPI,{c:'emerald',label:'Available Equity',val:'$245,000',sub:'Usable at 80% LVR'}),
+      h(KPI,{c:'sky',label:'Max Purchase Price',val:'$815,000',sub:'Equity + new borrowing'}),
+      h(KPI,{c:'rose',label:'Debt-to-Income',val:'6.2×',sub:'Threshold: 6.5×'}),
+    ),
+    h('div',{className:'chart-grid'},
+      h('div',{className:'chart-card'},
+        h('div',{className:'section-title',style:{marginBottom:16}},'Serviceability Analysis'),
+        ...[
+          {l:'Household Income',v:'$170,400/yr',pct:85,c:'#c9a84c'},
+          {l:'Total Debt Service',v:'$129,360/yr',pct:64,c:'#e05c6a'},
+          {l:'Rental Income Offset',v:'$47,400/yr',pct:40,c:'#2ecc8e'},
+          {l:'Serviceability Buffer',v:'3% above rate',pct:70,c:'#4da8e8'},
+        ].map(m=>h('div',{key:m.l,style:{marginBottom:16}},
+          h('div',{style:{display:'flex',justifyContent:'space-between',marginBottom:6}},h('span',{style:{fontSize:12,color:'#6b7a90'}},m.l),h('span',{style:{fontSize:13,fontFamily:'DM Mono',color:m.c}},m.v)),
+          h('div',{style:{height:5,background:'#1f2735',borderRadius:3}},h('div',{style:{width:`${m.pct}%`,height:'100%',background:m.c,borderRadius:3}}))
+        )),
+        h('div',{className:'sep'}),
+        h('div',{className:'section-title'},'AI Recommendations'),
+        h(Alert,{type:'good',icon:'✅',title:'Ready to proceed',text:'Borrowing capacity supports a purchase up to $815K'}),
+        h(Alert,{type:'warn',icon:'💡',title:'Optimise first',text:'Reduce credit limit $25K→$10K → increases capacity $48K'}),
+        h(Alert,{type:'info',icon:'📍',title:'Recommended target',text:'Ipswich QLD sub-$650K for positive cash flow'}),
+        h(Alert,{type:'warn',icon:'⏱',title:'Timing note',text:'Wait for May 2026 RBA cut to maximise capacity'}),
+      ),
+      h('div',{className:'chart-card'},
+        h('div',{className:'chart-title'},'Rate Sensitivity Analysis'),h('div',{className:'chart-sub'},'Borrowing capacity at different rates'),
+        h(ResponsiveContainer,{width:'100%',height:220},
+          h(BarChart,{data:[
+            {rate:'5.5%',cap:720000},{rate:'6.0%',cap:670000},{rate:'6.14%',cap:620000},
+            {rate:'6.5%',cap:580000},{rate:'7.0%',cap:530000},
+          ]},
+            h(XAxis,{dataKey:'rate',tick:{fill:'#6b7a90',fontSize:11},axisLine:false,tickLine:false}),
+            h(YAxis,{tick:{fill:'#6b7a90',fontSize:11},axisLine:false,tickLine:false,tickFormatter:v=>`$${(v/1000).toFixed(0)}k`}),
+            h(Tooltip,{content:h(CT,{})}),
+            h(Bar,{dataKey:'cap',name:'Borrowing Cap',radius:[6,6,0,0]},
+              [0,1,2,3,4].map(i=>h(Cell,{key:i,fill:i===2?'#c9a84c':'#4da8e8'}))
+            )
+          )
+        ),
+        h('div',{style:{marginTop:12,padding:'12px 14px',background:'#111318',borderRadius:10,fontSize:12,color:'#6b7a90',lineHeight:1.7}},
+          h('strong',{style:{color:'#c9a84c'}},'Current rate highlighted. '),
+          'A 100bps RBA rate cut would increase borrowing capacity by approximately ',
+          h('strong',{style:{color:'#2ecc8e'}},'$100,000'),
+          '.'
+        )
+      )
+    )
+  );
+}
+
+function Tax(){
+  const totalAmt=taxItems.reduce((s,d)=>s+d.amt,0);
+  const totalSave=taxItems.reduce((s,d)=>s+d.save,0);
+  return h('div',{className:'page'},
+    h('div',{className:'kpi-grid'},
+      h(KPI,{c:'gold',label:'Total Deductions',val:fmt(totalAmt),sub:'FY2025–26'}),
+      h(KPI,{c:'emerald',label:'Estimated Tax Saving',val:fmt(totalSave),sub:'At 33% marginal rate'}),
+      h(KPI,{c:'sky',label:'Taxable Income',val:'$62,400',sub:'After all deductions'}),
+      h(KPI,{c:'rose',label:'Gross Income',val:'$170,400',sub:'Combined household'}),
+    ),
+    h('div',{className:'section-title'},'Automatically Detected Deductions'),
+    h('div',{className:'tax-grid'},
+      taxItems.map((d,i)=>h('div',{key:i,className:'tax-card'},
+        h('div',{className:'tax-icon'},d.icon),
+        h('div',{className:'tax-label'},d.label),
+        h('div',{className:'tax-amt'},fmt(d.amt)),
+        h('div',{className:'tax-save'},'Tax saving: '+fmt(d.save))
+      ))
+    ),
+    h('div',{className:'chart-grid'},
+      h('div',{className:'chart-card'},
+        h('div',{className:'chart-title'},'Deductions Breakdown'),h('div',{className:'chart-sub'},'FY25–26'),
+        h(ResponsiveContainer,{width:'100%',height:200},
+          h(BarChart,{data:taxItems},
+            h(XAxis,{dataKey:'label',tick:{fill:'#6b7a90',fontSize:9},axisLine:false,tickLine:false}),
+            h(YAxis,{tick:{fill:'#6b7a90',fontSize:11},axisLine:false,tickLine:false,tickFormatter:v=>`$${(v/1000).toFixed(0)}k`}),
+            h(Tooltip,{content:h(CT,{})}),
+            h(Bar,{dataKey:'amt',name:'Amount',fill:'#c9a84c',radius:[6,6,0,0]})
+          )
+        )
+      ),
+      h('div',{className:'chart-card'},
+        h('div',{className:'chart-title'},'Tax Summary Report'),h('div',{className:'chart-sub'},'Accountant-ready'),
+        ...[
+          {l:'Gross Salary Income',v:'$170,400',c:'#d8e1ee'},
+          {l:'Total Deductions',v:'-'+fmt(totalAmt),c:'#2ecc8e'},
+          {l:'Net Taxable Income',v:'$62,400',c:'#d8e1ee'},
+          {l:'Estimated Tax Payable',v:'$11,947',c:'#e05c6a'},
+          {l:'Estimated Tax Saving',v:fmt(totalSave),c:'#2ecc8e'},
+        ].map((m,i)=>h('div',{key:i,className:'mrow'},h('span',{style:{fontSize:13,color:'#6b7a90'}},m.l),h('span',{style:{fontSize:14,fontWeight:600,fontFamily:'DM Mono',color:m.c}},m.v))),
+        h('button',{className:'btn btn-gold',style:{width:'100%',justifyContent:'center',marginTop:16}},'⬇ Export for Accountant')
+      )
+    )
+  );
+}
+
+function Documents(){
+  const docs=[
+    {name:'ANZ_Bank_Statement_Feb26.pdf',type:'Bank Statement',size:'348 KB',status:'Processed',date:'05 Mar'},
+    {name:'NAB_Mortgage_Statement_Feb26.pdf',type:'Mortgage Statement',size:'212 KB',status:'Processed',date:'04 Mar'},
+    {name:'Rental_Income_Feb26.xlsx',type:'Rental Statement',size:'88 KB',status:'Processed',date:'03 Mar'},
+    {name:'Payslip_Feb26.pdf',type:'Payslip',size:'156 KB',status:'Processed',date:'01 Mar'},
+    {name:'Tax_ATO_Prefill_FY26.pdf',type:'Tax Document',size:'290 KB',status:'Reviewing',date:'28 Feb'},
+  ];
+  return h('div',{className:'page'},
+    h('div',{className:'upload-zone'},
+      h('div',{style:{fontSize:36,marginBottom:10}},'📄'),
+      h('div',{style:{fontSize:14,color:'#d8e1ee',marginBottom:6}},'Drop financial documents here, or click to browse'),
+      h('div',{style:{fontSize:12,color:'#6b7a90'}},'PDF, XLSX, CSV, PNG · Bank statements, payslips, tax docs, rental statements')
+    ),
+    h('div',{style:{display:'flex',flexWrap:'wrap',gap:8,marginBottom:20}},
+      ['Bank Statement','Payslip','Mortgage','Tax Doc','Rental','Screenshot'].map(t=>
+        h('div',{key:t,style:{display:'flex',alignItems:'center',gap:6,background:'var(--card)',border:'1px solid var(--border)',borderRadius:8,padding:'6px 12px',fontSize:12,color:'var(--text)'}},
+          h('span',null,'📎'),t
+        )
+      )
+    ),
+    h('div',{className:'table-card',style:{marginBottom:0}},
+      h('div',{className:'table-header'},
+        h('div',null,h('div',{className:'chart-title'},'Document Library'),h('div',{className:'chart-sub'},docs.length+' documents — AI parsed')),
+        h('button',{className:'btn btn-gold'},'+ Upload')
+      ),
+      h('table',null,
+        h('thead',null,h('tr',null,h('th',null,'Document'),h('th',null,'Type'),h('th',null,'Size'),h('th',null,'Date'),h('th',null,'Status'))),
+        h('tbody',null,docs.map((d,i)=>h('tr',{key:i},
+          h('td',{style:{color:'#d8e1ee'}},'📄 '+d.name),
+          h('td',null,h('span',{className:'pill',style:{background:'rgba(77,168,232,.12)',color:'#4da8e8'}},d.type)),
+          h('td',{style:{color:'#6b7a90',fontSize:12}},d.size),
+          h('td',{style:{color:'#6b7a90',fontSize:12}},d.date),
+          h('td',null,h('span',{className:'pill',style:{background:d.status==='Processed'?'rgba(46,204,142,.12)':'rgba(201,168,76,.12)',color:d.status==='Processed'?'#2ecc8e':'#c9a84c'}},d.status))
+        )))
+      )
+    )
+  );
+}
+
+/* ── AI CHAT ──────────────────────────────────────── */
+const INIT_MSGS=[{role:'ai',text:'Hello! I\'m your WealthAI Advisor. I have full visibility of your income, expenses, properties, mortgages, and tax position.\n\nAsk me anything — borrowing capacity, tax savings, portfolio performance, or where to cut spending.'}];
+const AI_R={
+  afford:"Based on your current financials:\n\n• Borrowing capacity: $620,000\n• Usable equity (80% LVR): $245,000\n• Max purchase price: ~$815,000\n\nYou can afford another property. I'd recommend waiting for the May 2026 RBA cut to improve serviceability by ~$50K. Target Ipswich QLD under $650K for positive cash flow from day one.",
+  best:"Your best performing property is 14 Harbour Rd, Manly NSW:\n\n• Equity: $438,000\n• Gross yield: 3.6%\n• Cash flow: -$100/mo (near neutral)\n\nFor yield, Unit 12 Surry Hills leads. Chermside QLD has the strongest rent-to-value ratio at 3.8% gross yield.",
+  spend:"I've identified 3 key overspending areas:\n\n1. Subscriptions — $432/mo across 12 services. Cut 3 redundant streaming services → save $47/mo\n2. Groceries — $1,100/mo, 18% above your 3-month average\n3. Lifestyle — $560/mo with irregular restaurant charges flagged\n\nTotal potential saving: $280/mo or $3,360/yr",
+  tax:"You have $82,400 in claimable deductions for FY25–26:\n\n• Mortgage interest: $49,200\n• Depreciation: $12,400\n• Repairs & maintenance: $8,600\n• Property management: $6,800\n• Vehicle: $4,200\n• Admin: $1,200\n\nEstimated tax saving: $27,192. I recommend getting a depreciation schedule done on the Chermside property.",
+  borrow:"Your current borrowing capacity is $620,000 based on:\n\n• Combined income: $170,400/yr\n• Existing debt service: $129,360/yr\n• Rental income offset: $47,400/yr\n• Stress test rate: 9.14% (6.14% + 3% buffer)\n\nReducing your ANZ credit limit $25K → $10K increases this by approximately $48,000.",
+  default:"I can help you with:\n• Can I afford another investment property?\n• Which property is performing best?\n• Where am I overspending?\n• How can I reduce my tax?\n• What is my borrowing capacity?\n\nWhat would you like to explore?",
+};
+function getReply(msg){
+  const l=msg.toLowerCase();
+  if(l.includes('afford')||l.includes('buy')||l.includes('another'))return AI_R.afford;
+  if(l.includes('best')||l.includes('perform'))return AI_R.best;
+  if(l.includes('spend')||l.includes('budget')||l.includes('overspend'))return AI_R.spend;
+  if(l.includes('tax')||l.includes('deduct'))return AI_R.tax;
+  if(l.includes('borrow')||l.includes('capacity'))return AI_R.borrow;
+  return AI_R.default;
+}
+const SUGS=['Can I afford another investment property?','Which property is performing best?','Where am I overspending?','How can I reduce my tax?','What is my borrowing capacity?'];
+
+function ChatBubble({role,text,typing}){
+  return h('div',{className:`bubble ${role}`},
+    role==='ai'&&h('div',{className:'ai-lbl'},'⬛ WealthAI Advisor'),
+    typing?h('div',{className:'typing'},h('span'),h('span'),h('span')):
+    text.split('\n').map((line,i)=>h('div',{key:i,style:{marginBottom:line.startsWith('•')?2:0}},line))
+  );
+}
+
+function AIAdvisor(){
+  const [msgs,setMsgs]=useState(INIT_MSGS);
+  const [input,setInput]=useState('');
+  const [loading,setLoading]=useState(false);
+  const endRef=useRef(null);
+  useEffect(()=>{endRef.current?.scrollIntoView({behavior:'smooth'});},[msgs,loading]);
+
+  async function send(text){
+    const msg=text||input; if(!msg.trim()||loading)return;
+    setMsgs(m=>[...m,{role:'user',text:msg}]);
+    setInput(''); setLoading(true);
+    await new Promise(r=>setTimeout(r,1000+Math.random()*700));
+    setMsgs(m=>[...m,{role:'ai',text:getReply(msg)}]);
+    setLoading(false);
+  }
+
+  return h('div',{className:'chat-wrap'},
+    h('div',{className:'chat-msgs'},
+      msgs.map((m,i)=>h(ChatBubble,{key:i,...m})),
+      loading&&h(ChatBubble,{role:'ai',typing:true}),
+      h('div',{ref:endRef})
+    ),
+    h('div',{className:'chat-footer'},
+      h('div',{className:'suggestions'},SUGS.map(s=>h('button',{key:s,className:'sug-btn',onClick:()=>send(s)},s))),
+      h('div',{className:'chat-row'},
+        h('input',{className:'chat-input',value:input,onChange:e=>setInput(e.target.value),
+          onKeyDown:e=>e.key==='Enter'&&send(),placeholder:'Ask your AI advisor anything…',disabled:loading}),
+        h('button',{className:'send-btn',onClick:()=>send(),disabled:loading},'→')
+      )
+    )
+  );
+}
+
+/* ── SHELL ────────────────────────────────────────── */
+const PAGES=[
+  {id:'dashboard',label:'Dashboard',icon:'◼',group:'Overview'},
+  {id:'transactions',label:'Transactions',icon:'⇄',group:'Overview'},
+  {id:'mortgage',label:'Mortgage Tracker',icon:'🏦',group:'Property'},
+  {id:'portfolio',label:'Property Portfolio',icon:'🏘',group:'Property'},
+  {id:'market',label:'Market Analysis',icon:'📈',group:'Property'},
+  {id:'expansion',label:'Investment Advisor',icon:'💡',group:'Planning'},
+  {id:'tax',label:'Tax Assistant',icon:'📋',group:'Planning'},
+  {id:'documents',label:'Documents',icon:'📂',group:'Planning'},
+  {id:'advisor',label:'AI Advisor Chat',icon:'🤖',group:'Planning'},
+];
+const TITLES={dashboard:'Financial Dashboard',transactions:'Transactions',mortgage:'Mortgage Tracker',portfolio:'Property Portfolio',market:'Market Analysis',expansion:'Investment Advisor',tax:'Tax Assistant',documents:'Documents',advisor:'AI Advisor Chat'};
+
+function App(){
+  const [page,setPage]=useState('dashboard');
+  const groups=[...new Set(PAGES.map(p=>p.group))];
+  const renderPage=()=>{
+    switch(page){
+      case 'dashboard':return h(Dashboard);
+      case 'transactions':return h(Transactions);
+      case 'mortgage':return h(Mortgage);
+      case 'portfolio':return h(Portfolio);
+      case 'market':return h(Market);
+      case 'expansion':return h(Expansion);
+      case 'tax':return h(Tax);
+      case 'documents':return h(Documents);
+      case 'advisor':return h(AIAdvisor);
+      default:return h('div',{className:'page'},'Coming soon');
+    }
+  };
+  return h('div',{className:'app'},
+    h('div',{className:'sidebar'},
+      h('div',{className:'sidebar-logo'},'WealthAI',h('span',null,'Family Finance Platform')),
+      groups.map(g=>h('div',{key:g,className:'nav-group'},
+        h('div',{className:'nav-label'},g),
+        PAGES.filter(p=>p.group===g).map(p=>h('div',{key:p.id,className:`nav-item ${page===p.id?'active':''}`,onClick:()=>setPage(p.id)},
+          h('span',{className:'nav-icon'},p.icon),p.label
+        ))
+      )),
+      h('div',{className:'user-row'},
+        h('div',{className:'avatar'},'R'),
+        h('div',null,h('div',{className:'user-name'},'Roshan'),h('div',{className:'user-sub'},'Family account'))
+      )
+    ),
+    h('div',{className:'main'},
+      h('div',{className:'topbar'},
+        h('div',{className:'topbar-title'},TITLES[page]),
+        h('div',{className:'topbar-right'},
+          h('div',{className:'top-badge'},'📅 March 2026'),
+          h('div',{className:'top-badge'},'FY 2025–26'),
+          h('div',{className:'avatar'},'R')
+        )
+      ),
+      renderPage()
+    )
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(h(App));
+</script>
+</body>
+</html>
